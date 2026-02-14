@@ -31,11 +31,11 @@ export default function DashboardCharts() {
             const data = await res.json();
 
             if (data && Array.isArray(data) && data.length > 0) {
-                // 🔴 FIX 1: Add a unique index to every item so Recharts treats them as separate points
+                // Map data to include a unique index for Recharts to track separate points
                 const formattedData = data.map((item, index) => ({
                     ...item,
-                    uniqueIndex: index, // 0, 1, 2, 3...
-                    date: item.date // "Feb 13", "Feb 13", etc.
+                    uniqueIndex: index,
+                    date: item.date
                 }));
 
                 setScoreHistory(formattedData);
@@ -56,9 +56,10 @@ export default function DashboardCharts() {
         }
     };
 
-    // Helper to get date string from the unique index
-    const formatXAxis = (index: number) => {
-        if (scoreHistory[index]) return scoreHistory[index].date;
+    // ✅ FIXED HELPER: Explicitly handles 'any' type to prevent TypeScript label errors
+    const formatXAxis = (index: any): string => {
+        const idx = Number(index);
+        if (scoreHistory[idx]) return scoreHistory[idx].date;
         return "";
     };
 
@@ -93,11 +94,9 @@ export default function DashboardCharts() {
                             <LineChart data={scoreHistory}>
                                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
 
-                                {/* 🔴 FIX 2: Use 'uniqueIndex' instead of 'date' for the axis dataKey */}
-                                {/* This ensures every dot is separate, even if dates are the same */}
                                 <XAxis
                                     dataKey="uniqueIndex"
-                                    tickFormatter={formatXAxis} // Show the date text ("Feb 13") on the axis
+                                    tickFormatter={(val) => formatXAxis(val)}
                                     stroke="#94a3b8"
                                     fontSize={12}
                                     tickLine={false}
@@ -108,7 +107,8 @@ export default function DashboardCharts() {
                                 <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} domain={[0, 100]} />
 
                                 <Tooltip
-                                    labelFormatter={formatXAxis} // Show the date text in the Tooltip header
+                                    // ✅ FIX: Arrow function ensures 'label' is passed correctly to the formatter
+                                    labelFormatter={(label) => formatXAxis(label)}
                                     contentStyle={{ borderRadius: '12px', border: 'none', background: '#1e293b', color: '#fff' }}
                                     itemStyle={{ color: '#fff' }}
                                 />
