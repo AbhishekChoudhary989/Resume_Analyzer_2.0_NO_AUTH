@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react"; // Removed useEffect import since it's no longer used
 import { useNavigate } from "react-router";
 import FileUploader from "~/components/FileUploader";
 import Navbar from "~/components/Navbar";
@@ -12,9 +12,7 @@ export default function UploadPage() {
     const [loading, setLoading] = useState(false);
     const [errorMsg, setErrorMsg] = useState("");
 
-    useEffect(() => {
-        if (!localStorage.getItem("token")) navigate("/auth");
-    }, [navigate]);
+    // ❌ REMOVED: useEffect checking for token
 
     const handleAnalyze = async () => {
         setErrorMsg("");

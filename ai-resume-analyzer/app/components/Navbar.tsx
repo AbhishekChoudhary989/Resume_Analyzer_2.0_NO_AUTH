@@ -1,50 +1,7 @@
-import { Link, useLocation, useNavigate } from "react-router";
-import { useEffect, useState } from "react";
-import { LogOut, Sparkles } from "lucide-react";
+import { Link } from "react-router"; // or "react-router-dom" depending on your version
+import { Sparkles, Github } from "lucide-react";
 
 export default function Navbar() {
-    const navigate = useNavigate();
-    const location = useLocation();
-    const [user, setUser] = useState<{ name?: string; email: string } | null>(null);
-
-    useEffect(() => {
-        const token = localStorage.getItem("token");
-        const userData = localStorage.getItem("user");
-
-        if (token && userData) {
-            try {
-                const parsedUser = JSON.parse(userData);
-                setUser(parsedUser);
-            } catch (e) {
-                // If data is corrupt, clear it
-                localStorage.removeItem("user");
-                setUser(null);
-            }
-        } else {
-            setUser(null);
-        }
-    }, [location]);
-
-    const handleSignOut = () => {
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
-        setUser(null);
-        navigate("/auth");
-    };
-
-    // Safe Name Helper
-    const getInitial = () => {
-        if (user && user.name) return user.name.charAt(0).toUpperCase();
-        if (user && user.email) return user.email.charAt(0).toUpperCase();
-        return "U";
-    };
-
-    const getDisplayName = () => {
-        if (user && user.name) return user.name.split(" ")[0];
-        if (user && user.email) return user.email.split("@")[0];
-        return "User";
-    };
-
     return (
         <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-100 h-[73px]">
             <div className="max-w-7xl mx-auto px-6 h-full flex items-center justify-between">
@@ -61,37 +18,23 @@ export default function Navbar() {
 
                 {/* Right Side Actions */}
                 <div className="flex items-center gap-6">
-                    {user ? (
-                        <div className="flex items-center gap-4 animate-in fade-in">
-                            {/* User Avatar / Initial */}
-                            <div className="flex items-center gap-2 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-full">
-                                <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold text-sm">
-                                    {/* ✅ SAFE CALL: Uses helper function */}
-                                    {getInitial()}
-                                </div>
-                                <span className="text-sm font-semibold text-slate-700 hidden md:block">
-                                    {/* ✅ SAFE CALL: Uses helper function */}
-                                    {getDisplayName()}
-                                </span>
-                            </div>
+                    {/* GitHub Link (Optional) */}
+                    <a
+                        href="https://github.com/AbhishekChoudhary989/Resume_Analyzer_2.0"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-slate-500 hover:text-slate-900 transition-colors"
+                    >
+                        <Github className="w-5 h-5" />
+                    </a>
 
-                            {/* Sign Out Button */}
-                            <button
-                                onClick={handleSignOut}
-                                className="flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-red-600 transition-colors"
-                            >
-                                <LogOut className="w-4 h-4" />
-                                <span className="hidden sm:inline">Sign Out</span>
-                            </button>
-                        </div>
-                    ) : (
-                        <Link
-                            to="/auth"
-                            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-full font-bold text-sm transition-all shadow-lg shadow-blue-500/20 hover:scale-105 active:scale-95"
-                        >
-                            Get Started
-                        </Link>
-                    )}
+                    {/* Simple Get Started Button (Goes to Upload, not Auth) */}
+                    <Link
+                        to="/upload"
+                        className="bg-slate-900 hover:bg-slate-800 text-white px-6 py-2.5 rounded-full font-bold text-sm transition-all shadow-lg hover:scale-105 active:scale-95"
+                    >
+                        Analyze Resume
+                    </Link>
                 </div>
             </div>
         </nav>

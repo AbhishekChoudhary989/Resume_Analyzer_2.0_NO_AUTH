@@ -7,6 +7,7 @@ const multer = require('multer');
 const fs = require('fs');
 const pdf = require('pdf-parse');
 
+// Services
 const { generateRoadmap, extractSearchParams } = require('./services/ai.service');
 const { fetchIndeedJobs } = require('./services/scraper');
 
@@ -19,7 +20,10 @@ app.use(express.json());
 const upload = multer({ dest: 'uploads/' });
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-app.use('/api/auth', require('./routes/auth'));
+// --- ROUTES ---
+// ❌ REMOVED AUTH ROUTE: app.use('/api/auth', require('./routes/auth'));
+
+// Keep other functional routes
 app.use('/api/files', require('./routes/files'));
 app.use('/api/kv', require('./routes/kv'));
 app.use('/api/ai', require('./routes/ai'));
@@ -41,7 +45,7 @@ app.post('/api/roadmap', upload.single('resume'), async (req, res) => {
             return res.status(400).json({ error: "Could not read PDF file." });
         }
 
-        // Clean Text (Remove null bytes that crash some AIs)
+        // Clean Text
         resumeText = resumeText.replace(/\0/g, '').trim();
 
         if (resumeText.length < 50) return res.status(400).json({ error: "Resume text too short or unreadable." });
@@ -49,7 +53,6 @@ app.post('/api/roadmap', upload.single('resume'), async (req, res) => {
         console.log(`📄 Resume Processed (${resumeText.length} chars). Generating Roadmap...`);
 
         // 2. AI Tasks
-        // NOTE: We now pass the ACTUAL extracted params to the roadmap generator!
         const searchParams = await extractSearchParams(resumeText);
 
         console.log("🔍 Extracted Params:", searchParams);

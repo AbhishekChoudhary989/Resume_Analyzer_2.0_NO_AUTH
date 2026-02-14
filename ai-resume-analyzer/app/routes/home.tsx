@@ -20,11 +20,7 @@ export default function Home() {
     const [latestResumeText, setLatestResumeText] = useState("");
 
     useEffect(() => {
-        const token = localStorage.getItem("token");
-        if (!token) {
-            navigate("/auth");
-            return;
-        }
+        // ❌ REMOVED: Token check that was redirecting to /auth
 
         const loadResumes = async () => {
             try {
@@ -41,11 +37,6 @@ export default function Home() {
                     // ✅ ROBUST DATA EXTRACTION
                     if (sortedData.length > 0) {
                         const latest = sortedData[0];
-
-                        // Try to find the best source of text for the AI
-                        // 1. Feedback object (best)
-                        // 2. Raw text (if saved)
-                        // 3. Stringify the whole object (fallback)
                         const contentToOptimize = latest.feedback || latest.summary || latest;
                         setLatestResumeText(JSON.stringify(contentToOptimize));
                     }
@@ -57,7 +48,7 @@ export default function Home() {
             }
         };
         loadResumes();
-    }, [navigate]);
+    }, []); // Empty dependency array is fine here
 
     return (
         <main className="min-h-screen w-full bg-slate-50 text-gray-900">
